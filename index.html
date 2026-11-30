@@ -290,6 +290,28 @@ a{color:var(--gris)}
 #e3b .intro3b.on{opacity:1}
 #e3b.fin{animation:none;opacity:0;transition:opacity 1.2s ease}  /* résorption vers le blanc */
 .sr-seulement{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============ Bouton « Continuer » avant le décompte ============ */
+/* Il apparaît une fois la signature lue ; la question finale reste cachée
+   jusqu'à ce qu'elle appuie : le décompte ne démarre plus tout seul. */
+#e3 .bloc-continuer{display:none}
+#e3.attente-continuer .bloc-continuer{
+  display:flex;justify-content:center;
+  padding:0 26px 44px;
+  opacity:0;transform:translateY(14px);
+  transition:opacity .9s ease,transform .9s ease;
+  pointer-events:none;
+}
+#e3.attente-continuer .bloc-continuer.vu{opacity:1;transform:none;pointer-events:auto}
+#e3 .bloc-continuer button{
+  width:100%;max-width:360px;
+  min-height:56px;border-radius:999px;
+  background:var(--bleu);color:#fff;
+  font-size:16px;font-weight:600;
+}
+#e3.attente-continuer .bloc-question{display:none}
+#e3.lettre-evanouie .bloc-continuer{opacity:0}
+#e3.lettre-dissimulee .bloc-continuer{display:none}
 /* La lettre s'efface pendant la séquence, puis reste repliée une fois la question affichée */
 #e3 .bandeau,#e3 .corps,#e3 .signature{transition:opacity 1s ease}
 #e3.lettre-evanouie .bandeau,#e3.lettre-evanouie .corps,#e3.lettre-evanouie .signature{opacity:0}
@@ -387,6 +409,11 @@ a{color:var(--gris)}
   </div>
   <div class="corps" id="corpsLettre"></div>
   <p class="signature serif" id="signatureLettre"></p>
+
+  <!-- Bouton « Continuer » : c'est elle qui lance le décompte de suspense -->
+  <div class="bloc-continuer" id="blocContinuer">
+    <button id="btnContinuer"></button>
+  </div>
 
   <div class="bloc-question" id="blocQuestion">
     <div class="rond-qa" aria-hidden="true"></div>
@@ -492,6 +519,7 @@ const CONFIG = {
   signature   : "— Octave, qui pense à toi",
 
   /* Écran 3b : le décompte de suspense avant la question finale */
+  boutonContinuer: "Continuer",            // elle presse ce bouton, puis le décompte démarre
   compteurDebut: 6,                        // départ du décompte (1 seconde par chiffre, 0 inclus)
   compteurIntro: "Maintenant, une dernière chose…",   // phrase avant le décompte
   compteurTextes: {                        // phrase courte sous le chiffre, selon sa valeur
@@ -632,6 +660,11 @@ function preparerLettre(){
   $('#btnOui').textContent = CONFIG.boutons.oui;
   $('#btnReflechir').textContent = CONFIG.boutons.reflechir;
   $('#btnNon').textContent = CONFIG.boutons.non;
+  $('#btnContinuer').textContent = CONFIG.boutonContinuer;
+
+  /* Le décompte ne démarre plus tout seul : il attend son appui sur « Continuer ».
+     Jusqu'à cet appui, la question finale reste cachée. */
+  if (seqEligible()) $('#e3').classList.add('attente-continuer');
 
   /* Apparition des paragraphes au défilement (fondu + net + glissement) */
   const io = new IntersectionObserver(entrees => {
@@ -641,19 +674,19 @@ function preparerLettre(){
       io.unobserve(en.target);
       if (en.target.id === 'signatureLettre'){
         $('#indiceDefilement').classList.add('parti');   // fin du message : l'indice s'efface
-        minuterieSeq = setTimeout(() => {                // signature entièrement lue : 2 s puis séquence
-          if (seqEligible()) lancerSequence();
-        }, 2000);
+        minuterieSeq = setTimeout(() => {                // signature lue : le bouton « Continuer » apparaît
+          if (seqEligible()) montrerBoutonContinuer();
+        }, 1000);
       }
     });
   }, { threshold: .3 });
   document.querySelectorAll('#corpsLettre p, #signatureLettre').forEach(p => io.observe(p));
 
-  /* Question finale : si le décompte doit se jouer, il la précède ; sinon cascade directe */
+  /* Question finale : tant qu'elle n'a pas appuyé sur « Continuer », rien ne s'affiche */
   const ioQ = new IntersectionObserver(entrees => {
     if (!entrees[0].isIntersecting || questionPreteFaite) return;
     ioQ.disconnect();
-    if (seqEligible()){ lancerSequence(); return; }   // suspens d'abord, question ensuite
+    if (seqEligible()){ montrerBoutonContinuer(); return; }  // le suspens attend son appui
     questionPrete();
   }, { threshold: .2 });
   ioQ.observe($('#blocQuestion'));
@@ -685,6 +718,16 @@ let questionPreteFaite = false;
 function seqEligible(){
   return !seqEnCours && !sessionStorage.getItem(CLE_SEQ3B) && !sessionStorage.getItem(CLE_REP);
 }
+
+/* Le bouton « Continuer » apparaît après la lecture : c'est elle qui lance le décompte */
+function montrerBoutonContinuer(){
+  $('#blocContinuer').classList.add('vu');
+}
+$('#btnContinuer').addEventListener('click', () => {
+  if (!seqEligible()) return;                  // déjà joué ou déjà répondue : rien à lancer
+  $('#blocContinuer').classList.remove('vu');
+  lancerSequence();
+});
 
 /* Changement de chiffre : fondu croisé + battement de cœur + vibration + phrase */
 function majChiffre(n){
@@ -757,6 +800,7 @@ async function lancerSequence(){
   $('#e3b').classList.remove('actif', 'fin', 'cercles', 'cercles-instant');
 
   /* Défilement rendu, lettre repliée, puis la question apparaît comme à l'origine */
+  e3.classList.remove('attente-continuer');   // l'attente est levée : la question peut s'afficher
   e3.classList.remove('lettre-evanouie');
   e3.classList.add('lettre-dissimulee');
   e3.style.overflow = '';
