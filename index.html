@@ -578,7 +578,7 @@ function creerBarres(){
   $('#barres').innerHTML = CONFIG.hook.map(() => '<span></span>').join('');
 }
 function majBarres(i){
-  [...$('#barres').children].forEach((b, k) => b.classList.toggle('activ', k === i));
+  [...$('#barres').children].forEach((b, k) => b.classList.toggle('actif', k === i));
 }
 
 async function lancerHook(){
