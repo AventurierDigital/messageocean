@@ -466,11 +466,11 @@ a{color:var(--gris)}
 <script>
 /* ================================================================
    CONFIG — SEUL ENDROIT À MODIFIER POUR CHAQUE COMMANDE
-   ⚠ Les deux numéros ci-dessous sont FICTIFS (exemples).
    Format : international sans "+" ni espaces, ex. "33612345678".
+   ⚠ waCreateur ci-dessous reste FICTIF — à remplacer par le numéro réel du créateur.
    ================================================================ */
 const CONFIG = {
-  waDeclarant : "33612345678",            // ⚠ FICTIF — numéro de messagerie de l'expéditeur (ici Octave)
+  waDeclarant : "22672360724",            // numéro de messagerie de l'expéditeur (ici Octave)
   waCreateur  : "33698765432",           // ⚠ FICTIF — numéro de messagerie du créateur (le vendeur)
 
   destinataire: "Océane",                 // prénom de la fille qui reçoit
@@ -578,7 +578,7 @@ function creerBarres(){
   $('#barres').innerHTML = CONFIG.hook.map(() => '<span></span>').join('');
 }
 function majBarres(i){
-  [...$('#barres').children].forEach((b, k) => b.classList.toggle('actif', k === i));
+  [...$('#barres').children].forEach((b, k) => b.classList.toggle('activ', k === i));
 }
 
 async function lancerHook(){
