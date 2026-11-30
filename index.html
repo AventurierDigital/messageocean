@@ -298,3 +298,591 @@ a{color:var(--gris)}
 /* ============ Écran 7 — Transition & décompte avant l'écran final ============ */
 #e7 .grand-rond{position:absolute;bottom:-120px;right:-100px;width:340px;height:340px;border-radius:50%;background:var(--rose-clair)}
 #e7 .petit-rond{position:absolute;top:90px;left:-60px;width:150px;height:150px;border-radius:50%;background:var(--rose)}
+#e7 .rond-coeur{
+  width:90px;height:90px;border-radius:50%;background:var(--bleu);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:26px;
+  animation:doubleBattement 1.8s ease-in-out infinite;
+}
+#e7 .rond-coeur svg{width:40px;height:40px;fill:#fff}
+#e7 .annonce{font-family:var(--serif);font-style:italic;font-size:clamp(26px,8vw,34px);line-height:1.2;max-width:320px}
+#e7 .compteur{
+  font-family:var(--serif);font-style:italic;
+  font-size:clamp(88px,30vw,124px);line-height:1;
+  color:var(--bleu);
+  margin:20px 0 14px;
+}
+@keyframes tic{from{transform:scale(1.45);opacity:.25;filter:blur(8px)}to{transform:scale(1);opacity:1;filter:blur(0)}}
+#e7 .compteur.pop{animation:tic .5s ease}
+#e7 .note{font-size:14px;color:var(--gris)}
+
+/* ============ Écran 6 — À ton tour ============ */
+#e6 .cercles{position:relative;height:150px;width:210px;margin:0 auto 22px}
+#e6 .c-rose{position:absolute;left:0;top:0;width:150px;height:150px;border-radius:50%;background:var(--rose)}
+#e6 .c-bleu{
+  position:absolute;right:0;top:0;width:150px;height:150px;border-radius:50%;background:var(--bleu);
+  display:flex;align-items:center;justify-content:center;
+}
+#e6 .c-bleu svg{width:60px;height:60px;fill:#fff}
+#e6 h2{font-family:var(--serif);font-style:italic;font-size:clamp(46px,16.5vw,66px);line-height:1.05;margin-bottom:20px;max-width:360px}
+#e6 .texte{font-size:16px;line-height:1.6;color:var(--gris);max-width:330px;margin-bottom:32px}
+#e6 .bloc-cta{display:flex;flex-direction:column;align-items:center;width:100%}
+#e6 .btn-plein{
+  width:100%;max-width:360px;
+  min-height:56px;border-radius:999px;
+  background:var(--bleu);color:#fff;
+  font-size:16px;font-weight:600;
+}
+#e6 .note{font-size:13px;color:var(--gris);margin-top:12px}
+#e6 .non-merci{margin-top:26px;font-size:15px;font-weight:600;color:var(--gris);padding:14px;text-decoration:underline}
+#e6 .bloc-cta.parti{display:none}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001s !important;transition-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+
+<!-- Écran 1 : la porte -->
+<section id="e1" class="ecran actif" aria-label="Entrée">
+  <div class="porte" aria-hidden="true">
+    <div class="rond-bleu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+  </div>
+  <h1 class="serif" id="titrePorte">Avant d'entrer…</h1>
+  <form id="formPorte" novalidate>
+    <div class="carte">
+      <p class="serif" id="questionPorte"></p>
+      <input type="text" id="champReponse" placeholder="Ta réponse…" autocomplete="off"
+             aria-label="Ta réponse à la question" enterkeyhint="done">
+      <p class="erreur" id="msgErreur" aria-live="polite"></p>
+      <p class="indice" id="msgIndice"></p>
+      <button type="submit" class="btn-plein" id="btnOuvrir">Ouvrir le message</button>
+      <p class="apercu">Après deux erreurs, un indice apparaît.</p>
+    </div>
+  </form>
+</section>
+
+<!-- Écran 2 : le hook -->
+<section id="e2" class="ecran" aria-label="Introduction">
+  <div class="grand-rond" aria-hidden="true"></div>
+  <div class="moyen-rond" aria-hidden="true"></div>
+  <div class="rond-coeur" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  </div>
+  <p class="phrase" id="phrase" aria-live="polite"></p>
+  <div class="barres" id="barres" aria-hidden="true"></div>
+  <button class="passer" id="btnPasser">Passer</button>
+</section>
+
+<!-- Écran 3 : la lettre puis la question finale (défilement) -->
+<section id="e3" class="ecran" aria-label="Le message">
+  <div class="bandeau">
+    <div class="rond-bleu" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+    <h2 id="titreLettre"></h2>
+  </div>
+  <div class="corps" id="corpsLettre"></div>
+  <p class="signature serif" id="signatureLettre"></p>
+
+  <div class="bloc-question" id="blocQuestion">
+    <div class="rond-qa" aria-hidden="true"></div>
+    <div class="rond-qb" aria-hidden="true"></div>
+    <div class="rond-qc" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+    <h3 class="serif" id="questionFinale"></h3>
+    <div class="choix">
+      <button id="btnOui"></button>
+      <button id="btnReflechir"></button>
+      <button id="btnNon"></button>
+    </div>
+  </div>
+  <div class="indice-defilement" id="indiceDefilement">Continue à faire défiler</div>
+</section>
+
+<!-- Écran 3b : le décompte de suspense avant la question finale -->
+<section id="e3b" class="ecran" aria-label="Une dernière chose">
+  <p class="sr-seulement" aria-live="polite" id="annonce3b"></p>
+  <div class="c-grand" aria-hidden="true"></div>
+  <div class="c-moyen" aria-hidden="true"></div>
+  <p class="intro3b" id="intro3b"></p>
+  <div class="poste">
+    <svg class="anneau" viewBox="0 0 260 260" aria-hidden="true">
+      <circle id="anneau3b" cx="130" cy="130" r="125" fill="none" stroke="#3A5FE0" stroke-width="6"/>
+    </svg>
+    <div class="cont-chiffre" id="contChiffre" aria-hidden="true"></div>
+  </div>
+  <svg class="coeur3b" id="coeur3b" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  <p class="phrase3b" id="phrase3b"></p>
+</section>
+
+<!-- Écran 5 : message prêt à envoyer (3 variantes) -->
+<section id="e5" class="ecran" aria-label="Ta réponse">
+  <div class="entete5">
+    <h2 id="titre5"></h2>
+    <p class="sous" id="sous5"></p>
+  </div>
+  <p class="etiquette">Message prêt à envoyer</p>
+  <div class="bulle" id="bulle5"></div>
+  <button class="btn-plein" id="btnEnvoyer">Envoyer ma réponse</button>
+  <p class="note">Ça s'ouvre automatiquement dans quelques secondes</p>
+</section>
+
+<!-- Écran 7 : transition + décompte de 6 secondes -->
+<section id="e7" class="ecran" aria-label="Une dernière petite chose">
+  <div class="grand-rond" aria-hidden="true"></div>
+  <div class="petit-rond" aria-hidden="true"></div>
+  <div class="rond-coeur" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  </div>
+  <p class="annonce">Une dernière petite chose se prépare…</p>
+  <p class="compteur" id="compteur">6</p>
+  <p class="note">Presque terminé, reste avec moi encore quelques secondes</p>
+</section>
+
+<!-- Écran 6 : à ton tour -->
+<section id="e6" class="ecran" aria-label="À ton tour">
+  <div class="cercles" aria-hidden="true">
+    <div class="c-rose"></div>
+    <div class="c-bleu">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+  </div>
+  <h2 id="titre6"></h2>
+  <p class="texte" id="texte6"></p>
+  <div class="bloc-cta" id="blocCta6">
+    <button class="btn-plein" id="btnCreer">Oui, je veux créer le mien</button>
+    <p class="note">On en discute ensemble par message, sans engagement.</p>
+    <button class="non-merci" id="btnNonMerci">Non merci</button>
+  </div>
+</section>
+
+<canvas id="confettis" aria-hidden="true"></canvas>
+
+<script>
+/* ================================================================
+   CONFIG — SEUL ENDROIT À MODIFIER POUR CHAQUE COMMANDE
+   ⚠ Les deux numéros ci-dessous sont FICTIFS (exemples).
+   Format : international sans "+" ni espaces, ex. "33612345678".
+   ================================================================ */
+const CONFIG = {
+  waDeclarant : "33612345678",            // ⚠ FICTIF — numéro de messagerie de l'expéditeur (ici Octave)
+  waCreateur  : "33698765432",           // ⚠ FICTIF — numéro de messagerie du créateur (le vendeur)
+
+  destinataire: "Océane",                 // prénom de la fille qui reçoit
+  declarant   : "Octave",                 // prénom de celui qui envoie
+
+  titrePorte  : "Avant d'entrer…",
+  question    : "Quel est mon prénom ?",
+  reponses    : ["Octave", "Octa", "oct"], // toutes les réponses acceptées (accents/majuscules ignorés)
+  indice      : "Il commence par un O… comme une note de musique 🎶",
+
+  hook        : ["Il y a un message pour toi…", "Un seul.", "De la part d'Octave."],
+
+  titreLettre : "Pour toi, Océane",
+  lettre      : [
+    "Si tu lis ces mots, c'est que tu as trouvé la porte. Moi, j'ai mis des semaines à trouver la mienne : celle qui mène jusqu'à toi.",
+    "Chaque fois qu'on discute, j'en ressors plus léger. Tu as cette façon de rire de tout, même de mes blagues les plus nulles, qui donne le sentiment qu'une journée ratée peut quand même bien finir.",
+    "Je ne sais pas depuis quand. Peut-être depuis ce soir où tu as dansé sous la pluie sans te soucier de qui regardait. Peut-être bien avant. En tout cas, maintenant, je le sais.",
+    "Alors voilà, c'est dit. Pas dans un murmure au fond d'une soirée, mais ici, pour que tu puisses le relire autant de fois que tu en as envie."
+  ],
+  signature   : "— Octave, qui pense à toi",
+
+  /* Écran 3b : le décompte de suspense avant la question finale */
+  compteurDebut: 6,                        // départ du décompte (1 seconde par chiffre, 0 inclus)
+  compteurIntro: "Maintenant, une dernière chose…",   // phrase avant le décompte
+  compteurTextes: {                        // phrase courte sous le chiffre, selon sa valeur
+    6: "Respire.",
+    4: "Tu le sens ?",
+    2: "Plus que quelques secondes…",
+    0: "C'est maintenant."
+  },
+
+  questionFinale : "Tu veux bien sortir avec moi ?",
+  boutons     : {
+    oui      : "Oui, je veux bien",
+    reflechir: "Je ne sais pas encore, je vais réfléchir",
+    non      : "Non, désolée"
+  },
+
+  messages    : { // textes pré-remplis envoyés à l'expédieur (Octave)
+    oui      : "Ouiii 💙 J'ai ouvert ta surprise et je dis oui. Appelle-moi ce soir ?",
+    reflechir: "J'ai bien reçu ta surprise 😊 Elle est adorable… Laisse-moi juste un peu de temps pour réfléchir.",
+    non      : "J'ai reçu ta surprise, et c'est vraiment touchant 🤍 mais je ne ressens pas la même chose. Merci d'avoir osé me le dire."
+  },
+
+  titresEcran6 : { // titre de l'écran 6 selon la réponse déjà envoyée
+    oui      : "Ça t'a vraiment plu ?",
+    reflechir: "Toi aussi, ton cœur bat pour quelqu'un ?",
+    non      : "Un jour, à ton tour peut-être ?"
+  },
+  texteEcran6       : "Ton cœur bat aussi pour quelqu'un ? Offre-lui la même surprise : un site rien que pour lui ou elle, avec sa question, sa lettre et sa réponse.",
+  texteEcran6Autre  : "Et si un jour, ton cœur battait pour quelqu'un ? Offre-lui la même surprise : un site rien que pour lui ou elle.",
+
+  messageCreateur : "Coucou ! J'ai reçu un site de déclaration et j'aimerais créer le mien 💌"
+};
+
+/* ============ Utilitaires ============ */
+const $ = s => document.querySelector(s);
+const CLE_REP  = 'rep';   // réponse choisie
+const CLE_PART = 'parti'; // drapeau posé au moment du départ vers l'app de messagerie
+const CLE_SEQ3B = 'seq3b'; // décompte de l'écran 3b déjà joué dans cette session
+const MOUV_REDUIT = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function normaliser(t){
+  return (t || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')  // retire les accents
+    .replace(/[^a-z0-9]/g, '');                       // retire espaces & ponctuation
+}
+/* Lien vers l'app de messagerie avec message pré-rempli (aucun popup : location.href) */
+function lien(numero, texte){
+  return 'https://wa.me/' + String(numero).replace(/[^0-9]/g, '') +
+         '?text=' + encodeURIComponent(texte);
+}
+function montrer(id){
+  document.querySelectorAll('.ecran.actif').forEach(e => e.classList.remove('actif', 'parti'));
+  $(id).classList.add('actif');
+}
+function attendre(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+/* ============ Écran 1 : la porte ============ */
+let erreurs = 0;
+$('#titrePorte').textContent = CONFIG.titrePorte;
+$('#questionPorte').textContent = CONFIG.question;
+$('#msgIndice').textContent = CONFIG.indice;
+
+$('#formPorte').addEventListener('submit', e => {
+  e.preventDefault();
+  const val = $('#champReponse').value.trim();
+  if (!val) return;
+  const ok = CONFIG.reponses.some(r => normaliser(r) === normaliser(val));
+  if (ok){ lancerHook(); return; }
+  erreurs++;
+  const form = $('#formPorte');
+  form.classList.remove('secouer'); void form.offsetWidth; // relance l'animation
+  form.classList.add('secouer');
+  $('#msgErreur').textContent = "Ce n'est pas ça. Réessaie !";
+  $('#msgErreur').classList.add('on');
+  if (erreurs >= 2) $('#msgIndice').classList.add('on');
+  $('#champReponse').select();
+});
+
+/* ============ Écran 2 : le hook (séquenceur) ============ */
+let hookAnnule = false;
+
+function creerBarres(){
+  $('#barres').innerHTML = CONFIG.hook.map(() => '<span></span>').join('');
+}
+function majBarres(i){
+  [...$('#barres').children].forEach((b, k) => b.classList.toggle('actif', k === i));
+}
+
+async function lancerHook(){
+  hookAnnule = false;
+  montrer('#e2');
+  creerBarres();
+  const el = $('#phrase');
+  for (let i = 0; i < CONFIG.hook.length; i++){
+    if (hookAnnule) return;
+    majBarres(i);
+    el.textContent = CONFIG.hook[i];
+    el.classList.add('on');                       // fondu d'entrée : 1,1 s
+    await attendre(MOUV_REDUIT ? 300 : 1100 + 2900); // pause totale : 2,9 s
+    if (hookAnnule) return;
+    el.classList.remove('on');                    // fondu de sortie
+    await attendre(MOUV_REDUIT ? 150 : 600);
+  }
+  if (hookAnnule) return;
+  versLettre();
+}
+
+function versLettre(){
+  hookAnnule = true;
+  const e2 = $('#e2');
+  montrer('#e3');                                 // l'écran 3 apparaît en fondu…
+  e2.classList.add('actif', 'parti');             // …pendant que le 2 s'efface : fondu croisé
+  setTimeout(() => e2.classList.remove('actif', 'parti'), 750);
+  preparerLettre();
+}
+$('#btnPasser').addEventListener('click', versLettre);
+
+/* ============ Écran 3 : la lettre ============ */
+function preparerLettre(){
+  $('#titreLettre').textContent = CONFIG.titreLettre;
+  const corps = $('#corpsLettre');
+  corps.innerHTML = '';
+  CONFIG.lettre.forEach(t => {
+    const p = document.createElement('p');
+    p.textContent = t;
+    corps.appendChild(p);
+  });
+  $('#signatureLettre').textContent = CONFIG.signature;
+
+  /* Question finale : mots découpés pour l'entrée décalée */
+  const h3 = $('#questionFinale');
+  h3.innerHTML = '';
+  CONFIG.questionFinale.trim().split(/\s+/).forEach(mot => {
+    const s = document.createElement('span');
+    s.className = 'mot'; s.textContent = mot;
+    h3.appendChild(s);
+  });
+  $('#btnOui').textContent = CONFIG.boutons.oui;
+  $('#btnReflechir').textContent = CONFIG.boutons.reflechir;
+  $('#btnNon').textContent = CONFIG.boutons.non;
+
+  /* Apparition des paragraphes au défilement (fondu + net + glissement) */
+  const io = new IntersectionObserver(entrees => {
+    entrees.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('vu');
+      io.unobserve(en.target);
+      if (en.target.id === 'signatureLettre'){
+        $('#indiceDefilement').classList.add('parti');   // fin du message : l'indice s'efface
+        minuterieSeq = setTimeout(() => {                // signature entièrement lue : 2 s puis séquence
+          if (seqEligible()) lancerSequence();
+        }, 2000);
+      }
+    });
+  }, { threshold: .3 });
+  document.querySelectorAll('#corpsLettre p, #signatureLettre').forEach(p => io.observe(p));
+
+  /* Question finale : si le décompte doit se jouer, il la précède ; sinon cascade directe */
+  const ioQ = new IntersectionObserver(entrees => {
+    if (!entrees[0].isIntersecting || questionPreteFaite) return;
+    ioQ.disconnect();
+    if (seqEligible()){ lancerSequence(); return; }   // suspens d'abord, question ensuite
+    questionPrete();
+  }, { threshold: .2 });
+  ioQ.observe($('#blocQuestion'));
+
+  /* Recharge après le décompte : directement à la question, sans le rejouer */
+  if (sessionStorage.getItem(CLE_SEQ3B) && !sessionStorage.getItem(CLE_REP))
+    setTimeout(() => $('#blocQuestion').scrollIntoView({ block: 'start' }), 400);
+}
+
+/* Apparition d'origine de la question : mots un à un, puis les trois boutons */
+function questionPrete(){
+  if (questionPreteFaite) return;
+  questionPreteFaite = true;
+  const h3 = $('#questionFinale');
+  [...h3.children].forEach((mot, k) => {
+    mot.style.transitionDelay = (k * 90) + 'ms';
+    requestAnimationFrame(() => requestAnimationFrame(() => mot.classList.add('on')));
+  });
+  setTimeout(() => document.querySelectorAll('#e3 .choix button')
+    .forEach(b => b.classList.add('on')), 90 * h3.children.length + 250);
+}
+
+/* ============ Écran 3b : le décompte de suspense ============ */
+let minuterieSeq = null;
+let seqEnCours = false;
+let questionPreteFaite = false;
+
+/* La séquence ne se joue qu'une fois : jamais si déjà répondue ou déjà vue */
+function seqEligible(){
+  return !seqEnCours && !sessionStorage.getItem(CLE_SEQ3B) && !sessionStorage.getItem(CLE_REP);
+}
+
+/* Changement de chiffre : fondu croisé + battement de cœur + vibration + phrase */
+function majChiffre(n){
+  const cont = $('#contChiffre');
+  const vieux = cont.querySelector('.ch:not(.sort)');
+  if (vieux){
+    vieux.classList.add('sort');
+    setTimeout(() => vieux.remove(), 350);
+  }
+  const span = document.createElement('span');
+  span.className = 'ch ' + (MOUV_REDUIT ? 'simple' : 'entre');
+  span.textContent = n;
+  cont.appendChild(span);
+  const t = CONFIG.compteurTextes[n];
+  if (t !== undefined) $('#phrase3b').textContent = t;
+  if (!MOUV_REDUIT){
+    const c = $('#coeur3b');
+    c.classList.remove('bat'); void c.offsetWidth;   // relance le battement
+    c.classList.add('bat');
+  }
+  if (navigator.vibrate){ try { navigator.vibrate(30); } catch(e){} }
+}
+
+async function lancerSequence(){
+  seqEnCours = true;
+  sessionStorage.setItem(CLE_SEQ3B, '1');   // une seule fois par session
+  clearTimeout(minuterieSeq);
+  const e3 = $('#e3');
+  e3.style.overflow = 'hidden';              // défilement bloqué pendant la séquence
+  e3.classList.add('lettre-evanouie');       // le contenu de la lettre s'efface en fondu
+  $('#annonce3b').textContent = 'Une dernière chose dans ' + CONFIG.compteurDebut + ' secondes';
+  $('#e3b').classList.add('actif');
+
+  /* 1. Transition (1,4 s) : grand cercle rose pâle, puis cercle rose soutenu */
+  const poser = () => $('#e3b').classList.add(MOUV_REDUIT ? 'cercles-instant' : 'cercles');
+  requestAnimationFrame(() => requestAnimationFrame(poser));
+  await attendre(1400);
+
+  /* 2. Phrase d'introduction (2,2 s) : apparaît puis disparaît */
+  $('#intro3b').textContent = CONFIG.compteurIntro;
+  $('#intro3b').classList.add('on');
+  await attendre(1100);
+  $('#intro3b').classList.remove('on');
+  await attendre(1100);
+
+  /* 3. Décompte horodaté : l'horloge est la référence, pas les minuteries,
+        pour rester juste même si l'onglet est ralenti ou passé en arrière-plan. */
+  const anneau = $('#anneau3b');
+  const CIRC = 2 * Math.PI * 125;           // circonférence du cercle SVG (r = 125)
+  anneau.setAttribute('stroke-dasharray', CIRC);
+  const debut = Date.now();
+  const duree = (CONFIG.compteurDebut + 1) * 1000;
+  let derniere = null;
+  await new Promise(res => {
+    (function boucle(){
+      const ecoule = Date.now() - debut;
+      if (ecoule >= duree){ res(); return; }
+      const n = CONFIG.compteurDebut - Math.floor(ecoule / 1000);
+      /* l'anneau se vide au fil de la seconde, puis se remet d'un coup à la suivante */
+      anneau.setAttribute('stroke-dashoffset', CIRC * ((ecoule % 1000) / 1000));
+      if (n !== derniere){ majChiffre(n); derniere = n; }
+      requestAnimationFrame(boucle);
+    })();
+  });
+
+  /* 4. Fin (1,2 s) : le 0 reste 0,8 s, puis tout se résorbe vers le blanc */
+  await attendre(800);
+  $('#e3b').classList.add('fin');
+  await attendre(1200);
+  $('#e3b').classList.remove('actif', 'fin', 'cercles', 'cercles-instant');
+
+  /* Défilement rendu, lettre repliée, puis la question apparaît comme à l'origine */
+  e3.classList.remove('lettre-evanouie');
+  e3.classList.add('lettre-dissimulee');
+  e3.style.overflow = '';
+  e3.scrollTop = 0;
+  questionPrete();
+}
+
+/* ============ Écran 5 : la réponse (3 variantes) ============ */
+const VARIANTES = {
+  oui      : { titre: "Tu as dit oui.",        sous: "Il ne reste plus qu'à le lui dire." },
+  reflechir: { titre: "Prends ton temps.",     sous: "Ton hésitation est déjà une réponse douce à lui donner." },
+  non      : { titre: "Merci d'être sincère.", sous: "Un non clair, envoyé avec douceur, est la plus belle des honnêtetés." }
+};
+let minuterieEnvoi = null;
+let reponseChoisie = null;
+
+function repondre(rep){
+  reponseChoisie = rep;
+  sessionStorage.setItem(CLE_REP, rep);            // mémorisé AVANT le départ
+  const v = VARIANTES[rep];
+  $('#titre5').textContent = v.titre;
+  $('#sous5').textContent  = v.sous;
+  $('#bulle5').textContent = CONFIG.messages[rep];
+  montrer('#e5');
+  if (rep === 'oui' && !MOUV_REDUIT) confettis(); // oui : petit éclat de joie
+  clearTimeout(minuterieEnvoi);
+  minuterieEnvoi = setTimeout(() => envoyer(rep), rep === 'oui' ? 2600 : 1800);
+}
+
+/* Départ réel vers la conversation de l'expéditeur (message pré-rempli) */
+function envoyer(rep){
+  clearTimeout(minuterieEnvoi);
+  sessionStorage.setItem(CLE_PART, '1');          // preuve de départ : condition de l'écran 6
+  location.href = lien(CONFIG.waDeclarant, CONFIG.messages[rep]);
+}
+
+$('#btnOui').addEventListener('click',      () => repondre('oui'));
+$('#btnReflechir').addEventListener('click', () => repondre('reflechir'));
+$('#btnNon').addEventListener('click',     () => repondre('non'));
+$('#btnEnvoyer').addEventListener('click',  () => envoyer(reponseChoisie)); // filet de sécurité immédiat
+
+/* ============ Écran 7 : transition, puis écran 6 au retour ============ */
+let decompteFait = false;
+
+/* Au retour de la messagerie : transition animée + décompte de 6 s, puis écran final */
+function verifierRetour(){
+  if (sessionStorage.getItem(CLE_PART) !== '1') return;
+  if (decompteFait){ afficherEcran6(); return; } // déjà passé une fois : pas de second décompte
+  decompteFait = true;
+  clearTimeout(minuterieEnvoi);
+  montrer('#e7');
+  const num = $('#compteur');
+  let n = 6;
+  const tic = setInterval(() => {
+    n--;
+    if (n <= 0){ clearInterval(tic); afficherEcran6(); return; }
+    num.textContent = n;
+    num.classList.remove('pop'); void num.offsetWidth; // relance le pop du chiffre
+    num.classList.add('pop');
+  }, 1000);
+}
+function afficherEcran6(){
+  const rep = sessionStorage.getItem(CLE_REP);
+  if (!rep) return;
+  hookAnnule = true;
+  $('#titre6').textContent = CONFIG.titresEcran6[rep];
+  $('#texte6').textContent = rep === 'oui' ? CONFIG.texteEcran6 : CONFIG.texteEcran6Autre;
+  montrer('#e6');
+}
+window.addEventListener('pageshow', verifierRetour);      // retour via bouton "précédent" / cache
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') verifierRetour(); // retour depuis l'app de messagerie
+});
+
+$('#btnCreer').addEventListener('click', () => {
+  location.href = lien(CONFIG.waCreateur, CONFIG.messageCreateur);
+});
+$('#btnNonMerci').addEventListener('click', () => {
+  $('#blocCta6').classList.add('parti'); // on laisse le titre, on retire la proposition
+});
+
+/* ============ Confettis (cœurs + carrés, bleu et rose uniquement) ============ */
+function confettis(){
+  const cv = $('#confettis'), ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  ctx.scale(dpr, dpr);
+  const W = innerWidth, H = innerHeight;
+  const couleurs = ['#3A5FE0', '#FBD9E3', '#FBD9E3'];
+  const cheminCoeur = new Path2D('M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
+  const particules = Array.from({length: 42}, () => ({
+    x: W / 2 + (Math.random() - .5) * 60,
+    y: H * .3,
+    vx: (Math.random() - .5) * 7,
+    vy: -(4 + Math.random() * 5),
+    vr: (Math.random() - .5) * .25,
+    rot: Math.random() * Math.PI,
+    taille: 8 + Math.random() * 8,
+    coeur: Math.random() < .55,
+    couleur: couleurs[Math.floor(Math.random() * couleurs.length)]
+  }));
+  let restantes = particules.length;
+  (function boucle(){
+    ctx.clearRect(0, 0, W, H);
+    restantes = 0;
+    particules.forEach(p => {
+      p.vy += .18; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if (p.y < H + 30){
+        restantes++;
+        ctx.save();
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.couleur;
+        if (p.coeur){
+          ctx.scale(p.taille / 24, p.taille / 24);
+          ctx.translate(-12, -12); ctx.fill(cheminCoeur);
+        } else {
+          ctx.fillRect(-p.taille / 2, -p.taille / 2, p.taille, p.taille);
+        }
+        ctx.restore();
+      }
+    });
+    if (restantes > 0) requestAnimationFrame(boucle);
+    else ctx.clearRect(0, 0, W, H);
+  })();
+}
+</script>
+</body>
+</html>
