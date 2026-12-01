@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
-/* ============ Palette & base (flat design : aucun dégradé, aucune ombre) ============ */
+/* ============ Palette & base (blanc / noir / rouge, décoré d'éléments 3D) ============ */
 :root{
   --blanc:#FFFFFF;
   --rouge:#E63946;        /* rouge passion : l'accent de tout le site */
@@ -143,6 +143,7 @@ a{color:var(--gris)}
 }
 #e3.actif{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #e3 .bandeau{
+  position:relative;z-index:0;   /* contexte d'empilement : les décorations 3D passent derrière le texte */
   background:var(--rouge-clair);
   border-radius:0 0 44px 44px;
   padding:54px 26px 34px;
@@ -179,7 +180,7 @@ a{color:var(--gris)}
 
 /* Bloc question finale (suite du défilement) */
 #e3 .bloc-question{
-  position:relative;
+  position:relative;z-index:0;
   padding:60px 26px 70px;
   text-align:center;max-width:430px;margin:0 auto;
 }
@@ -263,14 +264,14 @@ a{color:var(--gris)}
 /* mouvement réduit : cercles posés d'emblée, sans croissance */
 #e3b.cercles-instant .c-grand,#e3b.cercles-instant .c-moyen{transform:translate(-50%,-50%) scale(1);transition:none}
 #e3b .poste{position:relative;width:min(70vw,340px);aspect-ratio:1/1;z-index:2}
-#e3b .anneau{position:absolute;inset:0;width:100%;height:100%}
+#e3b .coeur-decompte{position:absolute;inset:0;width:100%;height:100%}
 #e3b .cont-chiffre{position:absolute;inset:0}
 #e3b .ch{
-  position:absolute;left:50%;top:50%;
+  position:absolute;left:50%;top:52%;
   transform:translate(-50%,-50%);
   font-family:var(--serif);font-style:italic;
-  font-size:clamp(110px,42vw,190px);line-height:1;
-  color:var(--rouge);
+  font-size:clamp(80px,25vw,128px);line-height:1;
+  color:var(--noir);
 }
 @keyframes chEntre{from{opacity:0;transform:translate(-50%,-50%) scale(1.25)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 #e3b .ch.entre{animation:chEntre .45s ease both}   /* arrivée : grossit de 1,25 à 1 */
@@ -332,14 +333,17 @@ a{color:var(--gris)}
 }
 #e7 .rond-coeur svg{width:42px;height:42px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #e7 .annonce{font-family:var(--serif);font-style:italic;font-size:clamp(26px,8vw,34px);line-height:1.2;max-width:320px}
-#e7 .compteur{
+#e7 .poste7{position:relative;width:min(52vw,220px);aspect-ratio:1/1;margin:18px 0 10px}
+#e7 .coeur-decompte{position:absolute;inset:0;width:100%;height:100%}
+#e7 .ch7{
+  position:absolute;left:50%;top:54%;
+  transform:translate(-50%,-50%);
   font-family:var(--serif);font-style:italic;
-  font-size:clamp(88px,30vw,124px);line-height:1;
-  color:var(--rouge);
-  margin:20px 0 14px;
+  font-size:clamp(58px,19vw,88px);line-height:1;
+  color:var(--noir);
 }
-@keyframes tic{from{transform:scale(1.45);opacity:.25;filter:blur(8px)}to{transform:scale(1);opacity:1;filter:blur(0)}}
-#e7 .compteur.pop{animation:tic .5s ease}
+@keyframes tic{from{transform:translate(-50%,-50%) scale(1.45);opacity:.25;filter:blur(8px)}to{transform:translate(-50%,-50%) scale(1);opacity:1;filter:blur(0)}}
+#e7 .ch7.pop{animation:tic .5s ease}
 #e7 .note{font-size:14px;color:var(--gris)}
 
 /* ============ Écran 6 — À ton tour ============ */
@@ -365,15 +369,48 @@ a{color:var(--gris)}
 #e6 .non-merci{margin-top:26px;font-size:15px;font-weight:600;color:var(--gris);padding:14px;text-decoration:underline}
 #e6 .bloc-cta.parti{display:none}
 
+/* ============ Décorations 3D : cube qui tourne, gemme, cœur, sphère ============ */
+.deco{position:absolute;pointer-events:none;z-index:-1;animation:flotte var(--dur,5.5s) ease-in-out var(--del,0s) infinite alternate}
+@keyframes flotte{from{transform:translateY(calc(-1 * var(--g,9px)))}to{transform:translateY(var(--g,9px))}}
+.cube3d{width:var(--s,44px);height:var(--s,44px);position:relative;transform-style:preserve-3d;animation:tourne 16s linear infinite}
+.cube3d i{position:absolute;inset:0;background:var(--rouge)}
+.cube3d i:nth-of-type(1){transform:translateZ(calc(var(--s,44px)/2))}
+.cube3d i:nth-of-type(2){transform:rotateY(90deg) translateZ(calc(var(--s,44px)/2));background:#C22733}
+.cube3d i:nth-of-type(3){transform:rotateY(180deg) translateZ(calc(var(--s,44px)/2));background:#B71F31}
+.cube3d i:nth-of-type(4){transform:rotateY(-90deg) translateZ(calc(var(--s,44px)/2));background:#C22733}
+.cube3d i:nth-of-type(5){transform:rotateX(90deg) translateZ(calc(var(--s,44px)/2));background:#F9D6DA}
+.cube3d i:nth-of-type(6){transform:rotateX(-90deg) translateZ(calc(var(--s,44px)/2));background:#D9989F}
+@keyframes tourne{from{transform:rotateX(-24deg) rotateY(0deg)}to{transform:rotateX(-24deg) rotateY(360deg)}}
+.pierre{width:44px;height:44px;display:block}
+.coeur-pierre{width:40px;height:40px;display:block}
+.boule{width:36px;height:36px;display:block}
+
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.001s !important;transition-duration:.001s !important}
+}
+@media (prefers-reduced-motion: reduce){
+  .deco,.cube3d{animation:none}      /* décor posé, sans mouvement */
+  .cube3d{transform:rotateX(-24deg) rotateY(35deg)}
 }
 </style>
 </head>
 <body>
 
+<!-- Dégradé partagé des sphères 3D (invisible, référencé par les décorations) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gradSphere" cx="32%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#FF9AA3"/>
+      <stop offset="55%" stop-color="#E63946"/>
+      <stop offset="100%" stop-color="#B71F31"/>
+    </radialGradient>
+  </defs>
+</svg>
+
 <!-- Écran 1 : la porte -->
 <section id="e1" class="ecran actif" aria-label="Entrée">
+  <div class="deco" style="top:11%;left:7%;--s:38px;--dur:5.5s" aria-hidden="true"><div class="cube3d"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="deco" style="top:14%;right:9%;--dur:6.5s;--del:.5s" aria-hidden="true"><svg class="coeur-pierre" viewBox="0 0 64 64"><path d="M32 56C18 44 6 34 6 21 6 11 13 5 21 5c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 16 0 13-12 23-26 35Z" fill="#E63946"/><path d="M32 56C18 44 6 34 6 21 6 11 13 5 21 5c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 16 0 13-12 23-26 35Z" fill="#F06A76" transform="translate(9 7) scale(.6)"/><circle cx="20" cy="15" r="3.5" fill="#FFF" opacity=".75"/></svg></div>
   <div class="porte" aria-hidden="true">
     <div class="rond-rouge">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
@@ -395,6 +432,8 @@ a{color:var(--gris)}
 
 <!-- Écran 2 : le hook -->
 <section id="e2" class="ecran" aria-label="Introduction">
+  <div class="deco" style="top:13%;right:9%;--dur:6s;--del:.4s" aria-hidden="true"><svg class="pierre" viewBox="0 0 64 64"><path d="M16 8h32l14 18-30 36L2 26Z" fill="#E63946"/><path d="M16 8h32l-8 18H24Z" fill="#F9D6DA"/><path d="M24 26h16L32 62Z" fill="#F06A76"/></svg></div>
+  <div class="deco" style="bottom:17%;left:9%;--s:36px;--dur:7s;--del:1s" aria-hidden="true"><div class="cube3d"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="grand-rond" aria-hidden="true"></div>
   <div class="moyen-rond" aria-hidden="true"></div>
   <div class="rond-coeur" aria-hidden="true">
@@ -408,6 +447,8 @@ a{color:var(--gris)}
 <!-- Écran 3 : la lettre puis la question finale (défilement) -->
 <section id="e3" class="ecran" aria-label="Le message">
   <div class="bandeau">
+    <div class="deco" style="top:14px;right:4%;--s:34px;--dur:6s" aria-hidden="true"><div class="cube3d"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="deco" style="top:64px;left:2%;--dur:5.5s;--del:.6s" aria-hidden="true"><svg class="coeur-pierre" viewBox="0 0 64 64"><path d="M32 56C18 44 6 34 6 21 6 11 13 5 21 5c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 16 0 13-12 23-26 35Z" fill="#E63946"/><path d="M32 56C18 44 6 34 6 21 6 11 13 5 21 5c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 16 0 13-12 23-26 35Z" fill="#F06A76" transform="translate(9 7) scale(.6)"/><circle cx="20" cy="15" r="3.5" fill="#FFF" opacity=".75"/></svg></div>
     <div class="rond-rouge" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
     </div>
@@ -422,6 +463,7 @@ a{color:var(--gris)}
   </div>
 
   <div class="bloc-question" id="blocQuestion">
+    <div class="deco" style="bottom:14px;left:7%;--dur:5s;--del:.9s" aria-hidden="true"><svg class="boule" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="url(#gradSphere)"/><circle cx="23" cy="22" r="7" fill="#FFF" opacity=".5"/></svg></div>
     <div class="rond-qa" aria-hidden="true"></div>
     <div class="rond-qb" aria-hidden="true"></div>
     <div class="rond-qc" aria-hidden="true">
@@ -443,9 +485,14 @@ a{color:var(--gris)}
   <div class="c-grand" aria-hidden="true"></div>
   <div class="c-moyen" aria-hidden="true"></div>
   <p class="intro3b" id="intro3b"></p>
+  <div class="deco" style="top:20%;right:3%;--s:40px;--dur:6s;z-index:0" aria-hidden="true"><div class="cube3d"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="deco" style="bottom:20%;left:3%;--dur:5.5s;--del:.7s;z-index:0" aria-hidden="true"><svg class="pierre" viewBox="0 0 64 64"><path d="M16 8h32l14 18-30 36L2 26Z" fill="#E63946"/><path d="M16 8h32l-8 18H24Z" fill="#F9D6DA"/><path d="M24 26h16L32 62Z" fill="#F06A76"/></svg></div>
   <div class="poste">
-    <svg class="anneau" viewBox="0 0 260 260" aria-hidden="true">
-      <circle id="anneau3b" cx="130" cy="130" r="125" fill="none" stroke="#E63946" stroke-width="6"/>
+    <svg class="coeur-decompte" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><clipPath id="clipCoeur3b"><path d="M100 172C58 136 18 106 18 64C18 34 40 16 65 16C81 16 94 24 100 37C106 24 119 16 135 16C160 16 182 34 182 64C182 106 142 136 100 172Z"/></clipPath></defs>
+      <rect x="0" y="0" width="200" height="200" fill="#FFFFFF" clip-path="url(#clipCoeur3b)"/>
+      <rect id="remplir3b" x="0" y="200" width="200" height="200" fill="#E63946" clip-path="url(#clipCoeur3b)"/>
+      <path d="M100 172C58 136 18 106 18 64C18 34 40 16 65 16C81 16 94 24 100 37C106 24 119 16 135 16C160 16 182 34 182 64C182 106 142 136 100 172Z" fill="none" stroke="#E63946" stroke-width="6"/>
     </svg>
     <div class="cont-chiffre" id="contChiffre" aria-hidden="true"></div>
   </div>
@@ -455,6 +502,8 @@ a{color:var(--gris)}
 
 <!-- Écran 5 : message prêt à envoyer (3 variantes) -->
 <section id="e5" class="ecran" aria-label="Ta réponse">
+  <div class="deco" style="top:12%;left:8%;--dur:5s;--del:.8s" aria-hidden="true"><svg class="boule" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="url(#gradSphere)"/><circle cx="23" cy="22" r="7" fill="#FFF" opacity=".5"/></svg></div>
+  <div class="deco" style="top:11%;right:9%;--dur:6.5s;--del:.3s" aria-hidden="true"><svg class="coeur-pierre" viewBox="0 0 64 64"><path d="M32 56C18 44 6 34 6 21 6 11 13 5 21 5c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 16 0 13-12 23-26 35Z" fill="#E63946"/><path d="M32 56C18 44 6 34 6 21 6 11 13 5 21 5c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 16 0 13-12 23-26 35Z" fill="#F06A76" transform="translate(9 7) scale(.6)"/><circle cx="20" cy="15" r="3.5" fill="#FFF" opacity=".75"/></svg></div>
   <div class="entete5">
     <h2 id="titre5"></h2>
     <p class="sous" id="sous5"></p>
@@ -465,20 +514,32 @@ a{color:var(--gris)}
   <p class="note">Ça s'ouvre automatiquement dans quelques secondes</p>
 </section>
 
-<!-- Écran 7 : transition + décompte de 6 secondes -->
+<!-- Écran 7 : transition + décompte (le cœur se remplit pendant 6 secondes) -->
 <section id="e7" class="ecran" aria-label="Une dernière petite chose">
   <div class="grand-rond" aria-hidden="true"></div>
   <div class="petit-rond" aria-hidden="true"></div>
+  <div class="deco" style="top:11%;right:8%;--s:36px;--dur:6s" aria-hidden="true"><div class="cube3d"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="deco" style="bottom:9%;left:6%;--dur:5.5s;--del:.6s" aria-hidden="true"><svg class="pierre" viewBox="0 0 64 64"><path d="M16 8h32l14 18-30 36L2 26Z" fill="#E63946"/><path d="M16 8h32l-8 18H24Z" fill="#F9D6DA"/><path d="M24 26h16L32 62Z" fill="#F06A76"/></svg></div>
   <div class="rond-coeur" aria-hidden="true">
     <svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
   </div>
   <p class="annonce">Une dernière petite chose se prépare…</p>
-  <p class="compteur" id="compteur">6</p>
+  <div class="poste7">
+    <svg class="coeur-decompte" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><clipPath id="clipCoeur7"><path d="M100 172C58 136 18 106 18 64C18 34 40 16 65 16C81 16 94 24 100 37C106 24 119 16 135 16C160 16 182 34 182 64C182 106 142 136 100 172Z"/></clipPath></defs>
+      <rect x="0" y="0" width="200" height="200" fill="#FDF0F1" clip-path="url(#clipCoeur7)"/>
+      <rect id="remplir7" x="0" y="200" width="200" height="200" fill="#E63946" clip-path="url(#clipCoeur7)"/>
+      <path d="M100 172C58 136 18 106 18 64C18 34 40 16 65 16C81 16 94 24 100 37C106 24 119 16 135 16C160 16 182 34 182 64C182 106 142 136 100 172Z" fill="none" stroke="#E63946" stroke-width="6"/>
+    </svg>
+    <span class="ch7" id="compteur">6</span>
+  </div>
   <p class="note">Presque terminé, reste avec moi encore quelques secondes</p>
 </section>
 
 <!-- Écran 6 : à ton tour -->
 <section id="e6" class="ecran" aria-label="À ton tour">
+  <div class="deco" style="top:7%;right:8%;--dur:6.5s;--del:.4s" aria-hidden="true"><svg class="coeur-pierre" viewBox="0 0 64 64"><path d="M32 56C18 44 6 34 6 21 6 11 13 5 21 5c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 16 0 13-12 23-26 35Z" fill="#E63946"/><path d="M32 56C18 44 6 34 6 21 6 11 13 5 21 5c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 16 0 13-12 23-26 35Z" fill="#F06A76" transform="translate(9 7) scale(.6)"/><circle cx="20" cy="15" r="3.5" fill="#FFF" opacity=".75"/></svg></div>
+  <div class="deco" style="top:10%;left:8%;--s:36px;--dur:5.5s;--del:.9s" aria-hidden="true"><div class="cube3d"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="cercles" aria-hidden="true">
     <div class="c-teinte"></div>
     <div class="c-rouge">
@@ -781,9 +842,9 @@ async function lancerSequence(){
 
   /* 3. Décompte horodaté : l'horloge est la référence, pas les minuteries,
         pour rester juste même si l'onglet est ralenti ou passé en arrière-plan. */
-  const anneau = $('#anneau3b');
-  const CIRC = 2 * Math.PI * 125;           // circonférence du cercle SVG (r = 125)
-  anneau.setAttribute('stroke-dasharray', CIRC);
+  const remplir = $('#remplir3b');
+  const HAUT = 200;                          // hauteur du cœur SVG (viewBox 200)
+  remplir.setAttribute('y', HAUT);            // cœur vide au départ
   const debut = Date.now();
   const duree = (CONFIG.compteurDebut + 1) * 1000;
   let derniere = null;
@@ -792,8 +853,8 @@ async function lancerSequence(){
       const ecoule = Date.now() - debut;
       if (ecoule >= duree){ res(); return; }
       const n = CONFIG.compteurDebut - Math.floor(ecoule / 1000);
-      /* l'anneau se vide au fil de la seconde, puis se remet d'un coup à la suivante */
-      anneau.setAttribute('stroke-dashoffset', CIRC * ((ecoule % 1000) / 1000));
+      /* le cœur se remplit de bas en haut, seconde après seconde */
+      remplir.setAttribute('y', HAUT * (1 - ecoule / duree));
       if (n !== derniere){ majChiffre(n); derniere = n; }
       requestAnimationFrame(boucle);
     })();
@@ -858,15 +919,26 @@ function verifierRetour(){
   decompteFait = true;
   clearTimeout(minuterieEnvoi);
   montrer('#e7');
+  /* Décompte : le cœur se remplit pendant les 6 secondes, l'horloge reste la référence */
   const num = $('#compteur');
-  let n = 6;
-  const tic = setInterval(() => {
-    n--;
-    if (n <= 0){ clearInterval(tic); afficherEcran6(); return; }
-    num.textContent = n;
-    num.classList.remove('pop'); void num.offsetWidth; // relance le pop du chiffre
-    num.classList.add('pop');
-  }, 1000);
+  const remplir = $('#remplir7');
+  const HAUT = 200;
+  const duree = 6000;
+  const debut = Date.now();
+  let derniere = null;
+  (function boucle(){
+    const ecoule = Date.now() - debut;
+    if (ecoule >= duree){ afficherEcran6(); return; }
+    remplir.setAttribute('y', HAUT * (1 - ecoule / duree));
+    const n = 6 - Math.floor(ecoule / 1000);
+    if (n !== derniere){
+      num.textContent = n;
+      num.classList.remove('pop'); void num.offsetWidth; // relance le pop du chiffre
+      num.classList.add('pop');
+      derniere = n;
+    }
+    requestAnimationFrame(boucle);
+  })();
 }
 function afficherEcran6(){
   const rep = sessionStorage.getItem(CLE_REP);
